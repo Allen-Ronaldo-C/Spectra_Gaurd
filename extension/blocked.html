@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPECTRA-GUARD — Threat Blocked</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+    :root {
+      --bg: #060B14;
+      --surface: #0C1526;
+      --border: #1B3A6A;
+      --accent: #00D4FF;
+      --accent2: #7B61FF;
+      --critical: #FF3B3B;
+      --high: #FF6B35;
+      --medium: #FFC107;
+      --safe: #00E676;
+      --text: #E8F0FE;
+      --muted: #4A6FA5;
+      --font: 'Space Grotesk', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* Animated background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 400px;
+      background: radial-gradient(ellipse, rgba(255,59,59,0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 48px;
+      background: rgba(6,11,20,0.9);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      z-index: 100;
+    }
+
+    .topbar::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--critical), transparent);
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+    }
+
+    .topbar-badge {
+      background: rgba(255,59,59,0.15);
+      border: 1px solid rgba(255,59,59,0.4);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--critical);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      animation: pulse-crit 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-crit {
+      0%,100% { box-shadow: 0 0 0 0 rgba(255,59,59,0.3); }
+      50%      { box-shadow: 0 0 0 6px rgba(255,59,59,0); }
+    }
+
+    /* Main content */
+    .main {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 760px;
+      padding: 80px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 32px 24px 24px;
+      background: var(--surface);
+      border: 1px solid rgba(255,59,59,0.2);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--critical), var(--high), var(--critical));
+      background-size: 200% 100%;
+      animation: slide 2s linear infinite;
+    }
+
+    @keyframes slide { to { background-position: -200% 0; } }
+
+    .hero-icon {
+      font-size: 64px;
+      display: block;
+      margin-bottom: 16px;
+      filter: drop-shadow(0 0 20px rgba(255,59,59,0.4));
+      animation: shakeIn 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    @keyframes shakeIn {
+      0%   { transform: scale(0.5) rotate(-10deg); opacity:0; }
+      60%  { transform: scale(1.1) rotate(5deg); }
+      100% { transform: scale(1) rotate(0deg); opacity:1; }
+    }
+
+    .hero-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--critical);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .hero-sub {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .url-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,59,59,0.06);
+      border: 1px solid rgba(255,59,59,0.2);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .url-label { font-size: 10px; color: var(--muted); flex-shrink: 0; font-family: var(--mono); }
+
+    .url-value {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--critical);
+      word-break: break-all;
+      flex: 1;
+    }
+
+    /* Risk row */
+    .risk-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .risk-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 1px solid;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .risk-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse-dot 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%,100% { transform: scale(1); }
+      50%      { transform: scale(1.4); }
+    }
+
+    .score-chip, .conf-chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 12px;
+    }
+
+    .score-chip strong, .conf-chip strong { color: var(--text); }
+
+    /* 2-col grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 10px 14px;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Module bars */
+    .mod-list { padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
+
+    .mod-row { display: flex; align-items: center; gap: 8px; }
+
+    .mod-name { font-size: 10px; color: #8BACD4; width: 90px; flex-shrink: 0; }
+
+    .mod-track {
+      flex: 1; height: 6px;
+      background: rgba(27,58,106,0.5);
+      border-radius: 3px; overflow: hidden;
+    }
+
+    .mod-fill {
+      height: 100%; border-radius: 3px; width: 0;
+      transition: width 0.9s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .mod-val { font-family: var(--mono); font-size: 10px; color: var(--muted); width: 32px; text-align: right; }
+
+    /* Brand banner */
+    .brand-banner {
+      background: rgba(255,59,59,0.07);
+      border: 1px solid rgba(255,59,59,0.25);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .brand-banner-icon { font-size: 24px; flex-shrink: 0; }
+
+    .brand-banner-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--critical);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .brand-banner-row {
+      font-size: 10px;
+      color: #9BB8D8;
+      margin-bottom: 3px;
+      display: flex;
+      gap: 6px;
+      align-items: baseline;
+    }
+
+    .bbl { color: var(--muted); }
+    .bbb { color: var(--critical); font-family: var(--mono); font-size: 9px; }
+    .bbg { color: var(--safe); font-family: var(--mono); font-size: 9px; }
+
+    /* Reasons */
+    .reason-list { padding: 4px 0; }
+
+    .reason-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 8px 14px;
+      border-bottom: 1px solid rgba(27,58,106,0.4);
+      font-size: 11px;
+      color: #9BB8D8;
+      line-height: 1.45;
+      transition: background 0.15s;
+    }
+    .reason-item:last-child { border-bottom: none; }
+    .reason-item:hover { background: rgba(0,212,255,0.03); }
+
+    .r-icon { flex-shrink: 0; margin-top: 1px; }
+
+    /* Education section */
+    .edu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) { .edu-grid { grid-template-columns: 1fr; } }
+
+    .edu-tile {
+      background: linear-gradient(135deg, rgba(123,97,255,0.07), rgba(0,212,255,0.04));
+      border: 1px solid rgba(123,97,255,0.2);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .edu-tile-icon { font-size: 22px; margin-bottom: 8px; }
+    .edu-tile-title { font-size: 11px; font-weight: 700; color: #B39DDB; margin-bottom: 6px; }
+    .edu-tile-body { font-size: 10px; color: #9BB8D8; line-height: 1.55; }
+
+    /* Actions */
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 130px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--font);
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: all 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-back {
+      background: linear-gradient(135deg, rgba(0,230,118,0.15), rgba(0,212,255,0.1));
+      color: var(--safe);
+      border: 1px solid rgba(0,230,118,0.3);
+    }
+
+    .btn-home {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-override {
+      background: rgba(255,59,59,0.08);
+      color: var(--critical);
+      border: 1px solid rgba(255,59,59,0.2);
+    }
+
+    /* Override warning */
+    .override-warning {
+      background: rgba(255,59,59,0.07);
+      border: 1px solid rgba(255,59,59,0.25);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .override-text {
+      font-size: 12px;
+      color: #E57373;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .override-text strong { color: var(--critical); }
+
+    .override-btns { display: flex; gap: 10px; justify-content: center; }
+
+    .btn-cancel {
+      background: rgba(0,230,118,0.1);
+      color: var(--safe);
+      border: 1px solid rgba(0,230,118,0.25);
+      padding: 9px 20px;
+      border-radius: 8px;
+      font-family: var(--font);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-cancel:hover { background: rgba(0,230,118,0.2); }
+
+    .btn-confirm {
+      background: rgba(255,59,59,0.1);
+      color: var(--critical);
+      border: 1px solid rgba(255,59,59,0.25);
+      padding: 9px 20px;
+      border-radius: 8px;
+      font-family: var(--font);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-confirm:hover { background: rgba(255,59,59,0.2); }
+
+    .footer-meta {
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--border);
+      padding: 8px 0 4px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">🛡️ SPECTRA-GUARD</div>
+  <div class="topbar-badge">⚠ THREAT BLOCKED</div>
+</div>
+
+<div class="main">
+
+  <!-- Hero -->
+  <div class="hero">
+    <span class="hero-icon">🛑</span>
+    <h1 class="hero-title">THREAT DETECTED — PAGE BLOCKED</h1>
+    <p class="hero-sub">SPECTRA-GUARD's AI has identified this page as a potential phishing, fraud, or brand impersonation attack.</p>
+
+    <div class="url-box">
+      <span class="url-label">⚠ Blocked URL:</span>
+      <span class="url-value" id="blocked-url">—</span>
+    </div>
+
+    <div class="risk-row">
+      <div class="risk-pill" id="risk-pill">
+        <span class="risk-dot"></span>
+        <span id="risk-level-text">CRITICAL</span>
+      </div>
+      <div class="score-chip">Risk Score: <strong id="risk-score-text">—</strong></div>
+      <div class="conf-chip">Confidence: <strong id="confidence-text">—</strong></div>
+    </div>
+  </div>
+
+  <!-- Brand banner -->
+  <div class="brand-banner hidden" id="brand-banner">
+    <div class="brand-banner-icon">🎭</div>
+    <div>
+      <div class="brand-banner-title">Brand Impersonation Detected</div>
+      <div id="brand-banner-detail"></div>
+    </div>
+  </div>
+
+  <!-- Analysis + Reasons grid -->
+  <div class="grid-2">
+    <!-- Module breakdown -->
+    <div class="card">
+      <div class="card-head">📊 Analysis Breakdown</div>
+      <div class="mod-list">
+        <div class="mod-row">
+          <div class="mod-name">🔗 URL Analysis</div>
+          <div class="mod-track"><div class="mod-fill" id="mbar-url"></div></div>
+          <div class="mod-val" id="mval-url">—</div>
+        </div>
+        <div class="mod-row">
+          <div class="mod-name">📝 Content NLP</div>
+          <div class="mod-track"><div class="mod-fill" id="mbar-nlp"></div></div>
+          <div class="mod-val" id="mval-nlp">—</div>
+        </div>
+        <div class="mod-row">
+          <div class="mod-name">🎭 Brand Intel</div>
+          <div class="mod-track"><div class="mod-fill" id="mbar-brand"></div></div>
+          <div class="mod-val" id="mval-brand">—</div>
+        </div>
+        <div class="mod-row">
+          <div class="mod-name">🕸️ Graph Trust</div>
+          <div class="mod-track"><div class="mod-fill" id="mbar-graph"></div></div>
+          <div class="mod-val" id="mval-graph">—</div>
+        </div>
+        <div class="mod-row">
+          <div class="mod-name">🤖 Anomaly AI</div>
+          <div class="mod-track"><div class="mod-fill" id="mbar-anomaly"></div></div>
+          <div class="mod-val" id="mval-anomaly">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reasons -->
+    <div class="card">
+      <div class="card-head">🚨 Why Was This Blocked?</div>
+      <div class="reason-list" id="reasons-list">
+        <div class="reason-item"><span class="r-icon">▸</span><span>Loading threat details...</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Education -->
+  <div class="card">
+    <div class="card-head">📚 Protect Yourself — Learn About This Threat</div>
+    <div style="padding:14px">
+      <div class="edu-grid" id="edu-grid"></div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="action-row">
+    <button class="btn btn-back" id="btn-back">✓ Go Back (Safe)</button>
+    <button class="btn btn-home" id="btn-home">🏠 Go to Google</button>
+    <button class="btn btn-override" id="btn-override">⚠ Proceed Anyway</button>
+  </div>
+
+  <div class="override-warning hidden" id="override-warning">
+    <p class="override-text">
+      You are about to visit a site that SPECTRA-GUARD's AI has flagged with high confidence as dangerous.<br>
+      <strong>Do NOT enter any passwords, OTPs, bank details, or personal information.</strong><br>
+      You proceed entirely at your own risk.
+    </p>
+    <div class="override-btns">
+      <button class="btn-cancel" id="btn-cancel-override">← Stay Safe</button>
+      <button class="btn-confirm" id="btn-confirm-override">I Understand — Proceed</button>
+    </div>
+  </div>
+
+  <div class="footer-meta" id="scan-time-display">SPECTRA-GUARD v4.0 · AI-Powered Protection</div>
+
+</div>
+
+<script src="src/blocked.js"></script>
+</body>
+</html>

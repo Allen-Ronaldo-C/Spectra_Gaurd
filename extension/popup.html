@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPECTRA-GUARD</title>
+  <script src="src/chart.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+    :root {
+      --bg: #060B14;
+      --surface: #0C1526;
+      --surface2: #112240;
+      --border: #1B3A6A;
+      --accent: #00D4FF;
+      --accent2: #7B61FF;
+      --text: #E8F0FE;
+      --muted: #4A6FA5;
+      --safe: #00E676;
+      --low: #4CAF50;
+      --medium: #FFC107;
+      --high: #FF6B35;
+      --critical: #FF3B3B;
+      --font: 'Space Grotesk', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 400px;
+      min-height: 560px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      overflow-x: hidden;
+    }
+
+    /* ── Header ─────────────────────────────────────────────────── */
+    .header {
+      background: var(--surface);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent));
+      background-size: 200% 100%;
+      animation: shimmer 3s linear infinite;
+    }
+
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-logo {
+      font-size: 26px;
+      filter: drop-shadow(0 0 10px rgba(0,212,255,0.5));
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-3px); }
+    }
+
+    .header-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .header-sub {
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 1px;
+      font-family: var(--mono);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .toggle-label {
+      font-size: 10px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-weight: 600;
+    }
+
+    .toggle {
+      position: relative;
+      width: 38px;
+      height: 21px;
+      cursor: pointer;
+    }
+
+    .toggle input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface2);
+      border-radius: 21px;
+      border: 1px solid var(--border);
+      transition: 0.3s;
+    }
+
+    .slider::before {
+      content: '';
+      position: absolute;
+      height: 15px;
+      width: 15px;
+      left: 2px;
+      bottom: 2px;
+      background: var(--muted);
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+
+    input:checked + .slider { background: rgba(0,212,255,0.15); border-color: var(--accent); }
+    input:checked + .slider::before { transform: translateX(17px); background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+    /* ── States ──────────────────────────────────────────────────── */
+    .state { padding: 60px 24px; text-align: center; }
+
+    .spinner-wrap { margin-bottom: 20px; }
+
+    .sg-spinner {
+      width: 48px;
+      height: 48px;
+      position: relative;
+      margin: 0 auto;
+    }
+
+    .sg-spinner::before, .sg-spinner::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid transparent;
+    }
+
+    .sg-spinner::before {
+      inset: 0;
+      border-top-color: var(--accent);
+      animation: spin 1s linear infinite;
+    }
+
+    .sg-spinner::after {
+      inset: 8px;
+      border-bottom-color: var(--accent2);
+      animation: spin 1.5s linear infinite reverse;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .state-title {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .state-sub {
+      font-size: 11px;
+      color: var(--border);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    /* ── Result layout ───────────────────────────────────────────── */
+    #result-state { padding: 0; }
+
+    /* Risk hero */
+    .risk-hero {
+      position: relative;
+      overflow: hidden;
+      margin: 14px 14px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .risk-hero-bar { height: 3px; width: 100%; }
+
+    .risk-hero-body {
+      background: var(--surface);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .risk-hero-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.06;
+    }
+
+    .risk-icon {
+      font-size: 40px;
+      animation: popIn 0.4s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.5); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+
+    .risk-info { flex: 1; }
+
+    .risk-level-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .risk-level-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .risk-url {
+      font-size: 9px;
+      color: var(--border);
+      font-family: var(--mono);
+      margin-top: 5px;
+      word-break: break-all;
+    }
+
+    .risk-score-block { text-align: right; }
+
+    .risk-score-num {
+      font-family: var(--mono);
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .risk-score-label {
+      font-size: 9px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: 2px;
+    }
+
+    /* ── Confidence strip ────────────────────────────────────────── */
+    .conf-strip {
+      background: var(--surface);
+      padding: 0 16px 12px;
+      border-radius: 0 0 12px 12px;
+      border: 1px solid var(--border);
+      border-top: none;
+      margin: 0 14px;
+    }
+
+    .conf-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 5px;
+      padding-top: 10px;
+    }
+
+    .conf-track {
+      height: 4px;
+      background: var(--surface2);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .conf-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ── Sections ────────────────────────────────────────────────── */
+    .section {
+      margin: 10px 14px 0;
+    }
+
+    .section-head {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .section-head::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Module bars ─────────────────────────────────────────────── */
+    .modules-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .mod-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .mod-row:last-child { margin-bottom: 0; }
+
+    .mod-name {
+      width: 95px;
+      font-size: 10px;
+      color: #8BACD4;
+      flex-shrink: 0;
+    }
+
+    .mod-track {
+      flex: 1;
+      height: 6px;
+      background: var(--surface2);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .mod-fill {
+      height: 100%;
+      border-radius: 3px;
+      width: 0;
+      transition: width 0.9s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .mod-pct {
+      width: 34px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* ── Model graph ─────────────────────────────────────────────── */
+    .graph-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    #model-graph {
+      width: 100%;
+      height: 180px;
+      border-radius: 6px;
+    }
+
+    /* ── Brand alert ─────────────────────────────────────────────── */
+    .brand-box {
+      background: rgba(255,59,59,0.07);
+      border: 1px solid rgba(255,59,59,0.25);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .brand-box-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--critical);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .brand-row {
+      display: flex;
+      gap: 8px;
+      font-size: 10px;
+      color: #9BB8D8;
+      margin-bottom: 3px;
+      align-items: baseline;
+    }
+
+    .brand-lbl { color: var(--muted); flex-shrink: 0; }
+    .brand-bad  { color: var(--critical); font-family: var(--mono); font-size: 9px; }
+    .brand-good { color: var(--safe); font-family: var(--mono); font-size: 9px; }
+
+    /* ── Reasons ─────────────────────────────────────────────────── */
+    .reasons-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .reason-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 12px;
+      border-bottom: 1px solid rgba(27,58,106,0.5);
+      font-size: 11px;
+      color: #9BB8D8;
+      line-height: 1.4;
+    }
+    .reason-item:last-child { border-bottom: none; }
+
+    .reason-icon { flex-shrink: 0; margin-top: 1px; }
+
+    /* ── Education card ──────────────────────────────────────────── */
+    .edu-card {
+      background: linear-gradient(135deg, rgba(123,97,255,0.07) 0%, rgba(0,212,255,0.04) 100%);
+      border: 1px solid rgba(123,97,255,0.2);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .edu-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(123,97,255,0.07);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .edu-emoji { font-size: 15px; }
+    .edu-title { flex: 1; font-size: 11px; font-weight: 700; color: #B39DDB; }
+    .edu-arrow { font-size: 10px; color: var(--muted); transition: transform 0.3s; }
+    .edu-arrow.open { transform: rotate(180deg); }
+
+    .edu-body {
+      display: none;
+      padding: 10px 12px 12px;
+    }
+    .edu-body.show { display: block; }
+
+    .edu-text {
+      font-size: 11px;
+      color: #9BB8D8;
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+
+    .edu-tip {
+      display: flex;
+      gap: 7px;
+      background: rgba(0,212,255,0.06);
+      border-left: 2px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      padding: 7px 10px;
+      font-size: 10px;
+      color: #80DEEA;
+      line-height: 1.5;
+    }
+
+    /* ── Badges ──────────────────────────────────────────────────── */
+    .badges-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .badge.critical { background: rgba(255,59,59,0.12);  color: #FF6B6B; border: 1px solid rgba(255,59,59,0.3); }
+    .badge.high     { background: rgba(255,107,53,0.12); color: #FF9066; border: 1px solid rgba(255,107,53,0.3); }
+    .badge.medium   { background: rgba(255,193,7,0.12);  color: #FFD54F; border: 1px solid rgba(255,193,7,0.3); }
+    .badge.safe     { background: rgba(0,230,118,0.12);  color: #69F0AE; border: 1px solid rgba(0,230,118,0.3); }
+    .badge.info     { background: rgba(0,212,255,0.12);  color: #80DEEA; border: 1px solid rgba(0,212,255,0.3); }
+    .badge.purple   { background: rgba(123,97,255,0.12); color: #B39DDB; border: 1px solid rgba(123,97,255,0.3); }
+
+    /* ── Meta chips ──────────────────────────────────────────────── */
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 14px;
+    }
+
+    .meta-chip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3px 9px;
+      font-size: 10px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    /* ── Actions ─────────────────────────────────────────────────── */
+    .actions {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px 14px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 9px;
+      border: none;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font);
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.02em;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-rescan  { background: rgba(0,212,255,0.12); color: var(--accent); border: 1px solid rgba(0,212,255,0.25); }
+    .btn-report  { background: rgba(255,59,59,0.12); color: var(--critical); border: 1px solid rgba(255,59,59,0.25); }
+    .btn-settings{ background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+
+    .btn-rescan:hover  { background: rgba(0,212,255,0.2); }
+    .btn-report:hover  { background: rgba(255,59,59,0.2); }
+    .btn-settings:hover{ color: var(--text); }
+
+    /* ── Stats footer ────────────────────────────────────────────── */
+    .stats {
+      display: flex;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .stat {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .stat:last-child { border-right: none; }
+
+    .stat-num {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .stat-lbl {
+      font-size: 9px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-brand">
+    <span class="header-logo">🛡️</span>
+    <div>
+      <div class="header-name">SPECTRA-GUARD</div>
+      <div class="header-sub">Brand Intelligence · 6 AI Models</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="toggle-wrap">
+      <span class="toggle-label" id="toggle-label">ON</span>
+      <label class="toggle">
+        <input type="checkbox" id="enabled-toggle" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="state" id="loading-state">
+  <div class="spinner-wrap"><div class="sg-spinner"></div></div>
+  <div class="state-title">Analyzing with 6 AI Models...</div>
+  <div class="state-sub">URL Analysis · Brand Detection · NLP · Graph Trust · Anomaly AI · Threat Intel</div>
+</div>
+
+<!-- Disabled -->
+<div class="state hidden" id="disabled-state">
+  <div style="font-size:40px;margin-bottom:12px;">🛡️</div>
+  <div class="state-title">Protection Disabled</div>
+  <div class="state-sub">Toggle ON to activate SPECTRA-GUARD protection</div>
+</div>
+
+<!-- No result -->
+<div class="state hidden" id="no-result-state">
+  <div style="font-size:40px;margin-bottom:12px;">🔍</div>
+  <div class="state-title">No scan data yet</div>
+  <div class="state-sub">Ensure backend is running on <code style="font-family:var(--mono);color:var(--accent)">127.0.0.1:8000</code></div>
+  <button id="btn-manual-scan" class="btn btn-rescan" style="max-width:160px;margin:0 auto;">🔄 Scan Now</button>
+</div>
+
+<!-- Result -->
+<div class="hidden" id="result-state">
+
+  <div class="risk-hero">
+    <div class="risk-hero-bar" id="risk-bar"></div>
+    <div class="risk-hero-glow" id="risk-glow"></div>
+    <div class="risk-hero-body">
+      <div class="risk-icon" id="risk-icon">🔍</div>
+      <div class="risk-info">
+        <div class="risk-level-name" id="risk-level">—</div>
+        <div class="risk-level-desc" id="risk-desc"></div>
+        <div class="risk-url" id="risk-url"></div>
+      </div>
+      <div class="risk-score-block">
+        <div class="risk-score-num" id="risk-score">—</div>
+        <div class="risk-score-label">Risk Score</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="conf-strip">
+    <div class="conf-row">
+      <span>AI Confidence</span>
+      <span id="conf-pct">—</span>
+    </div>
+    <div class="conf-track">
+      <div class="conf-fill" id="conf-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- Badges -->
+  <div class="section" id="badges-section">
+    <div class="badges-wrap" id="badges-wrap"></div>
+  </div>
+
+  <!-- Brand alert -->
+  <div class="section hidden" id="brand-section">
+    <div class="brand-box">
+      <div class="brand-box-title">🎭 Brand Impersonation Detected</div>
+      <div id="brand-body"></div>
+    </div>
+  </div>
+
+  <!-- Analysis breakdown -->
+  <div class="section">
+    <div class="section-head">Analysis Breakdown</div>
+    <div class="modules-box">
+      <div class="mod-row">
+        <div class="mod-name">🔗 URL Analysis</div>
+        <div class="mod-track"><div class="mod-fill" id="bar-url"></div></div>
+        <div class="mod-pct" id="pct-url">0%</div>
+      </div>
+      <div class="mod-row">
+        <div class="mod-name">📝 Content NLP</div>
+        <div class="mod-track"><div class="mod-fill" id="bar-nlp"></div></div>
+        <div class="mod-pct" id="pct-nlp">0%</div>
+      </div>
+      <div class="mod-row">
+        <div class="mod-name">🎭 Brand Intel</div>
+        <div class="mod-track"><div class="mod-fill" id="bar-brand"></div></div>
+        <div class="mod-pct" id="pct-brand">0%</div>
+      </div>
+      <div class="mod-row">
+        <div class="mod-name">🕸️ Graph Trust</div>
+        <div class="mod-track"><div class="mod-fill" id="bar-graph"></div></div>
+        <div class="mod-pct" id="pct-graph">0%</div>
+      </div>
+      <div class="mod-row">
+        <div class="mod-name">🤖 Anomaly AI</div>
+        <div class="mod-track"><div class="mod-fill" id="bar-anomaly"></div></div>
+        <div class="mod-pct" id="pct-anomaly">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Model ensemble chart -->
+  <div class="section">
+    <div class="section-head">Model Ensemble</div>
+    <div class="graph-box">
+      <canvas id="model-graph"></canvas>
+    </div>
+  </div>
+
+  <!-- Detection signals -->
+  <div class="section" id="reasons-section">
+    <div class="section-head">Detection Signals</div>
+    <div class="reasons-box" id="reasons-list"></div>
+  </div>
+
+  <!-- Education -->
+  <div class="section" id="edu-section">
+    <div class="section-head">Learn More</div>
+    <div class="edu-card">
+      <div class="edu-header" id="edu-header">
+        <span class="edu-emoji" id="edu-emoji">🛡️</span>
+        <span class="edu-title" id="edu-title">About This Threat</span>
+        <span class="edu-arrow" id="edu-arrow">▾</span>
+      </div>
+      <div class="edu-body" id="edu-body">
+        <p class="edu-text" id="edu-text"></p>
+        <div class="edu-tip"><span>💡</span><span id="edu-tip"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Meta -->
+  <div class="meta-row" id="meta-row"></div>
+
+  <!-- Actions -->
+  <div class="actions">
+    <button class="btn btn-rescan" id="btn-rescan">🔄 Rescan</button>
+    <button class="btn btn-report" id="btn-report">⚑ Report</button>
+    <button class="btn btn-settings" id="btn-settings">⚙</button>
+  </div>
+</div>
+
+<!-- Stats bar -->
+<div class="stats">
+  <div class="stat">
+    <div class="stat-num" id="stat-scanned" style="color:var(--accent)">0</div>
+    <div class="stat-lbl">Scanned</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" id="stat-blocked" style="color:var(--critical)">0</div>
+    <div class="stat-lbl">Blocked</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" id="stat-threats" style="color:var(--high)">0</div>
+    <div class="stat-lbl">Threats</div>
+  </div>
+</div>
+
+<script src="src/popup.js"></script>
+</body>
+</html>

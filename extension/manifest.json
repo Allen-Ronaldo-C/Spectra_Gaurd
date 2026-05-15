@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "SPECTRA-GUARD",
+  "version": "1.0.0",
+  "description": "AI-Powered Phishing & Scam Website Blocker with Brand Impersonation Detection",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "declarativeNetRequest",
+    "scripting",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "<all_urls>",
+    "http://127.0.0.1:8000/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16":  "assets/icon16.png",
+      "48":  "assets/icon48.png",
+      "128": "assets/icon128.png"
+    }
+  },
+  "icons": {
+    "16":  "assets/icon16.png",
+    "48":  "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["blocked.html", "styles/blocked.css", "src/blocked.js"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

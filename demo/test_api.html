@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SPECTRA-GUARD API Test</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #0A0E1A; color: #E8F0FE; }
+        .success { color: #00E676; }
+        .error { color: #FF3B3B; }
+        pre { background: #0C1526; padding: 15px; border-radius: 8px; border: 1px solid #1B3A6A; }
+        button { background: #00D4FF; color: #060B14; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>🛡️ SPECTRA-GUARD API Test</h1>
+    <div id="status">Testing connection...</div>
+    <button onclick="testPhishing()">Test Phishing URL</button>
+    <button onclick="testSafe()">Test Safe URL</button>
+    <pre id="result"></pre>
+    
+    <script>
+        async function testAPI(url) {
+            const status = document.getElementById('status');
+            const result = document.getElementById('result');
+            
+            try {
+                // Test health endpoint first
+                const healthResponse = await fetch('http://127.0.0.1:8000/api/v1/health');
+                const health = await healthResponse.json();
+                
+                if (health.status === 'ok') {
+                    status.innerHTML = '<span class="success">✅ Backend is running!</span>';
+                } else {
+                    status.innerHTML = '<span class="error">❌ Backend returned unexpected response</span>';
+                }
+                
+                // Test scan endpoint
+                const scanResponse = await fetch('http://127.0.0.1:8000/api/v1/scan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        url: url,
+                        page_text: "Please verify your account immediately. Your account has been suspended due to unusual activity. Click here to verify your identity and enter your password.",
+                        page_title: "Account Verification Required"
+                    })
+                });
+                
+                const scan = await scanResponse.json();
+                result.textContent = JSON.stringify(scan, null, 2);
+                
+            } catch (error) {
+                status.innerHTML = '<span class="error">❌ Error: ' + error.message + '</span>';
+                result.textContent = error.stack;
+            }
+        }
+        
+        function testPhishing() {
+            testAPI('https://sbi-secure-login.xyz/verify-account');
+        }
+        
+        function testSafe() {
+            testAPI('https://www.google.com');
+        }
+        
+        // Initial test
+        testAPI('https://example.com');
+    </script>
+</body>
+</html>

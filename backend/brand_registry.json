@@ -1,0 +1,244 @@
+{
+  "brands": [
+    {
+      "name": "State Bank of India",
+      "keywords": ["state bank of india", "sbi", "sbi bank", "sbi online", "sbi net banking", "onlinesbi"],
+      "official_domains": ["sbi.co.in", "onlinesbi.sbi", "onlinesbi.com", "sbi.bank.in", "onlinesbi.com"],
+      "category": "banking"
+    },
+    {
+      "name": "HDFC Bank",
+      "keywords": ["hdfc", "hdfc bank", "hdfc netbanking", "hdfcbank"],
+      "official_domains": ["hdfcbank.com", "netbanking.hdfc.com"],
+      "category": "banking"
+    },
+    {
+      "name": "ICICI Bank",
+      "keywords": ["icici", "icici bank", "icici netbanking", "icicidirect"],
+      "official_domains": ["icicibank.com", "icicidirect.com"],
+      "category": "banking"
+    },
+    {
+      "name": "Axis Bank",
+      "keywords": ["axis bank", "axisbank", "axis netbanking"],
+      "official_domains": ["axisbank.com"],
+      "category": "banking"
+    },
+    {
+      "name": "Punjab National Bank",
+      "keywords": ["punjab national bank", "pnb", "pnb bank", "pnb netbanking"],
+      "official_domains": ["pnbindia.in", "netpnb.com"],
+      "category": "banking"
+    },
+    {
+      "name": "Bank of Baroda",
+      "keywords": ["bank of baroda", "bob", "baroda connect"],
+      "official_domains": ["bankofbaroda.in"],
+      "category": "banking"
+    },
+    {
+      "name": "Canara Bank",
+      "keywords": ["canara bank", "canara", "canarabank"],
+      "official_domains": ["canarabank.com"],
+      "category": "banking"
+    },
+    {
+      "name": "Kotak Mahindra Bank",
+      "keywords": ["kotak", "kotak bank", "kotak mahindra", "kotak netbanking"],
+      "official_domains": ["kotak.com", "kotakbank.com"],
+      "category": "banking"
+    },
+    {
+      "name": "PayPal",
+      "keywords": ["paypal", "pay pal", "paypal payment", "paypal account"],
+      "official_domains": ["paypal.com", "paypal.me"],
+      "category": "payment"
+    },
+    {
+      "name": "Paytm",
+      "keywords": ["paytm", "pay tm", "paytm bank", "paytm payments bank", "paytm wallet"],
+      "official_domains": ["paytm.com", "paytmbank.com"],
+      "category": "payment"
+    },
+    {
+      "name": "PhonePe",
+      "keywords": ["phonepe", "phone pe", "phonepe upi"],
+      "official_domains": ["phonepe.com"],
+      "category": "payment"
+    },
+    {
+      "name": "Google Pay",
+      "keywords": ["google pay", "gpay", "google payment", "tez"],
+      "official_domains": ["pay.google.com", "gpay.app"],
+      "category": "payment"
+    },
+    {
+      "name": "Amazon",
+      "keywords": ["amazon", "amazon.in", "amazon india", "amazon shopping", "amazon prime", "amazon pay"],
+      "official_domains": ["amazon.com", "amazon.in", "amazon.co.uk", "amazon.de", "amazon.co.jp"],
+      "category": "ecommerce"
+    },
+    {
+      "name": "Flipkart",
+      "keywords": ["flipkart", "flip kart", "flipkart shopping"],
+      "official_domains": ["flipkart.com"],
+      "category": "ecommerce"
+    },
+    {
+      "name": "Snapdeal",
+      "keywords": ["snapdeal", "snap deal"],
+      "official_domains": ["snapdeal.com"],
+      "category": "ecommerce"
+    },
+    {
+      "name": "Meesho",
+      "keywords": ["meesho", "meesho shopping"],
+      "official_domains": ["meesho.com"],
+      "category": "ecommerce"
+    },
+    {
+      "name": "eBay",
+      "keywords": ["ebay", "e bay", "ebay shopping"],
+      "official_domains": ["ebay.com", "ebay.co.uk", "ebay.in"],
+      "category": "ecommerce"
+    },
+    {
+      "name": "Netflix",
+      "keywords": ["netflix", "net flix", "netflix account", "netflix subscription", "netflix premium"],
+      "official_domains": ["netflix.com"],
+      "category": "streaming"
+    },
+    {
+      "name": "Facebook",
+      "keywords": ["facebook", "face book", "fb", "facebook login", "facebook account", "meta facebook"],
+      "official_domains": ["facebook.com", "fb.com"],
+      "category": "social"
+    },
+    {
+      "name": "Instagram",
+      "keywords": ["instagram", "insta", "instagram login", "instagram account"],
+      "official_domains": ["instagram.com"],
+      "category": "social"
+    },
+    {
+      "name": "WhatsApp",
+      "keywords": ["whatsapp", "whats app", "whatsapp business", "whatsapp web"],
+      "official_domains": ["whatsapp.com", "web.whatsapp.com"],
+      "category": "social"
+    },
+    {
+      "name": "Twitter",
+      "keywords": ["twitter", "tweet", "twitter login", "x twitter"],
+      "official_domains": ["twitter.com", "x.com"],
+      "category": "social"
+    },
+    {
+      "name": "LinkedIn",
+      "keywords": ["linkedin", "linked in", "linkedin login", "linkedin account"],
+      "official_domains": ["linkedin.com"],
+      "category": "social"
+    },
+    {
+      "name": "Google",
+      "keywords": ["google account", "google signin", "google login", "gmail", "google workspace"],
+      "official_domains": ["google.com", "accounts.google.com", "gmail.com"],
+      "category": "tech"
+    },
+    {
+      "name": "Microsoft",
+      "keywords": ["microsoft", "microsoft account", "outlook", "microsoft login", "office 365", "microsoft 365"],
+      "official_domains": ["microsoft.com", "live.com", "outlook.com", "office.com"],
+      "category": "tech"
+    },
+    {
+      "name": "Apple",
+      "keywords": ["apple", "apple id", "icloud", "apple account", "apple store"],
+      "official_domains": ["apple.com", "icloud.com", "appleid.apple.com"],
+      "category": "tech"
+    },
+    {
+      "name": "Dropbox",
+      "keywords": ["dropbox", "drop box", "dropbox account"],
+      "official_domains": ["dropbox.com"],
+      "category": "tech"
+    },
+    {
+      "name": "DHL",
+      "keywords": ["dhl", "dhl express", "dhl delivery", "dhl tracking", "dhl parcel"],
+      "official_domains": ["dhl.com", "dhl.co.in"],
+      "category": "logistics"
+    },
+    {
+      "name": "FedEx",
+      "keywords": ["fedex", "fed ex", "fedex delivery", "fedex tracking"],
+      "official_domains": ["fedex.com"],
+      "category": "logistics"
+    },
+    {
+      "name": "UPS",
+      "keywords": ["ups", "ups delivery", "ups tracking", "united parcel service"],
+      "official_domains": ["ups.com"],
+      "category": "logistics"
+    },
+    {
+      "name": "India Post",
+      "keywords": ["india post", "indian post", "indiapost", "speed post"],
+      "official_domains": ["indiapost.gov.in"],
+      "category": "logistics"
+    },
+    {
+      "name": "IRCTC",
+      "keywords": ["irctc", "indian railways", "rail ticket", "train booking", "irctc ticket"],
+      "official_domains": ["irctc.co.in", "www.irctc.co.in"],
+      "category": "government"
+    },
+    {
+      "name": "Income Tax India",
+      "keywords": ["income tax", "incometax", "it return", "itr filing", "efiling income tax"],
+      "official_domains": ["incometax.gov.in", "efiling.incometax.gov.in"],
+      "category": "government"
+    },
+    {
+      "name": "Aadhaar",
+      "keywords": ["aadhaar", "aadhar", "uidai", "aadhaar card", "aadhar update"],
+      "official_domains": ["uidai.gov.in", "myaadhaar.uidai.gov.in"],
+      "category": "government"
+    },
+    {
+      "name": "Visa",
+      "keywords": ["visa", "visa card", "visa payment", "visa checkout"],
+      "official_domains": ["visa.com", "usa.visa.com"],
+      "category": "payment"
+    },
+    {
+      "name": "Mastercard",
+      "keywords": ["mastercard", "master card", "mastercard payment"],
+      "official_domains": ["mastercard.com"],
+      "category": "payment"
+    },
+    {
+      "name": "Binance",
+      "keywords": ["binance", "binance crypto", "binance exchange"],
+      "official_domains": ["binance.com"],
+      "category": "crypto"
+    },
+    {
+      "name": "Coinbase",
+      "keywords": ["coinbase", "coinbase crypto", "coinbase wallet"],
+      "official_domains": ["coinbase.com"],
+      "category": "crypto"
+    },
+    {
+      "name": "Booking.com",
+      "keywords": ["booking.com", "booking hotel", "booking travel"],
+      "official_domains": ["booking.com"],
+      "category": "travel"
+    },
+    {
+      "name": "MakeMyTrip",
+      "keywords": ["makemytrip", "make my trip", "mmt", "makemytrip booking"],
+      "official_domains": ["makemytrip.com"],
+      "category": "travel"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "phishing_keywords": [
+    "verify your account", "verify now", "account suspended", "account locked",
+    "click here immediately", "urgent action required", "your account will be closed",
+    "update your information", "confirm your identity", "validate your account",
+    "login to secure your account", "unusual activity detected", "suspicious activity",
+    "your account has been compromised", "immediate action required", "act now",
+    "limited time offer", "claim your reward", "you have won", "congratulations you won",
+    "enter your otp", "enter your pin", "provide your password", "enter your card details",
+    "enter your cvv", "enter your bank details", "bank account verification",
+    "kyc verification required", "kyc update", "kyc pending", "complete your kyc",
+    "aadhar verification", "pan verification", "aadhaar update required",
+    "your account will be blocked", "reactivate your account", "restore access",
+    "free gift", "free reward", "free prize", "you are selected",
+    "government notice", "legal notice", "court notice", "tax refund",
+    "income tax refund", "claim your refund", "get your refund now",
+    "delivery failed", "package on hold", "parcel awaiting", "delivery attempt failed",
+    "re-confirm delivery", "pay customs fee", "release your package"
+  ],
+  "urgency_patterns": [
+    "within 24 hours", "within 48 hours", "expires today", "expires soon",
+    "last chance", "final warning", "immediately", "right now", "do not delay",
+    "before it's too late", "time is running out", "hurry", "act fast"
+  ],
+  "suspicious_url_patterns": [
+    "login", "signin", "secure", "verify", "account", "update",
+    "confirm", "banking", "payment", "wallet", "portal", "webscr",
+    "cmd=_login", "support", "help", "service", "user", "customer"
+  ],
+  "suspicious_tlds": [
+    ".xyz", ".top", ".club", ".online", ".site", ".website", ".space",
+    ".info", ".biz", ".tk", ".ml", ".ga", ".cf", ".gq", ".pw"
+  ],
+  "homoglyph_chars": {
+    "a": ["@", "4", "а"],
+    "e": ["3", "е"],
+    "i": ["1", "l", "!", "і"],
+    "o": ["0", "о"],
+    "s": ["5", "$"],
+    "t": ["7", "+"],
+    "g": ["9", "q"]
+  }
+}

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SPECTRA-GUARD Debug</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #0A0E1A; color: #E8F0FE; }
+        .success { color: #00E676; }
+        .error { color: #FF3B3B; }
+        .warning { color: #FFC107; }
+        pre { background: #0C1526; padding: 15px; border-radius: 8px; border: 1px solid #1B3A6A; overflow: auto; max-height: 400px; }
+        button { background: #00D4FF; color: #060B14; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; margin: 5px; }
+        input { padding: 10px; width: 300px; background: #0C1526; border: 1px solid #1B3A6A; color: #E8F0FE; border-radius: 4px; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #1B3A6A; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <h1>🔍 SPECTRA-GUARD Debug Tool</h1>
+    
+    <div class="section">
+        <h2>Step 1: Test Backend Connection</h2>
+        <button onclick="testBackend()">Test Backend</button>
+        <div id="backend-result"></div>
+    </div>
+
+    <div class="section">
+        <h2>Step 2: Test API with Custom URL</h2>
+        <input type="text" id="test-url" value="https://sbi-secure-login.xyz" placeholder="Enter URL to test">
+        <button onclick="testAPI()">Test API</button>
+        <pre id="api-result"></pre>
+    </div>
+
+    <div class="section">
+        <h2>Step 3: Check Extension Status</h2>
+        <button onclick="checkExtension()">Check Extension</button>
+        <div id="extension-result"></div>
+    </div>
+
+    <div class="section">
+        <h2>Step 4: Manual Scan</h2>
+        <button onclick="manualScan()">Trigger Manual Scan on Current Page</button>
+        <pre id="manual-result"></pre>
+    </div>
+
+    <script>
+        async function testBackend() {
+            const result = document.getElementById('backend-result');
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/v1/health');
+                const data = await response.json();
+                if (data.status === 'ok') {
+                    result.innerHTML = '<span class="success">✅ Backend is running!</span>';
+                } else {
+                    result.innerHTML = '<span class="warning">⚠️ Backend returned: ' + JSON.stringify(data) + '</span>';
+                }
+            } catch (error) {
+                result.innerHTML = '<span class="error">❌ Cannot connect to backend: ' + error.message + '</span>';
+            }
+        }
+
+        async function testAPI() {
+            const url = document.getElementById('test-url').value;
+            const result = document.getElementById('api-result');
+            
+            result.textContent = 'Testing...';
+            
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/v1/scan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        url: url,
+                        page_text: "Please verify your account immediately. Your account has been suspended due to unusual activity. Click here to verify your identity and enter your password.",
+                        page_title: "Account Verification Required"
+                    })
+                });
+                
+                const data = await response.json();
+                result.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                result.textContent = 'Error: ' + error.message;
+            }
+        }
+
+        async function checkExtension() {
+            const result = document.getElementById('extension-result');
+            
+            if (!chrome?.runtime?.id) {
+                result.innerHTML = '<span class="error">❌ Extension not detected. Make sure it\'s loaded in chrome://extensions/</span>';
+                return;
+            }
+
+            try {
+                chrome.runtime.sendMessage({ type: "CHECK_ENABLED" }, (response) => {
+                    if (response?.enabled !== undefined) {
+                        result.innerHTML = `<span class="success">✅ Extension detected! Enabled: ${response.enabled}</span>`;
+                    } else {
+                        result.innerHTML = '<span class="warning">⚠️ Extension responded but no status</span>';
+                    }
+                });
+            } catch (error) {
+                result.innerHTML = '<span class="error">❌ Error communicating with extension: ' + error.message + '</span>';
+            }
+        }
+
+        async function manualScan() {
+            const result = document.getElementById('manual-result');
+            
+            if (!chrome?.runtime?.id) {
+                result.textContent = 'Extension not detected';
+                return;
+            }
+
+            result.textContent = 'Triggering scan...';
+
+            // Get current page info
+            const pageText = document.body.innerText?.substring(0, 5000) || "";
+            const pageTitle = document.title;
+
+            chrome.runtime.sendMessage({
+                type: "PAGE_CONTENT",
+                url: window.location.href,
+                pageText: pageText,
+                pageTitle: pageTitle
+            }, (response) => {
+                if (chrome.runtime.lastError) {
+                    result.textContent = 'Error: ' + chrome.runtime.lastError.message;
+                } else {
+                    result.textContent = 'Response: ' + JSON.stringify(response, null, 2);
+                }
+            });
+        }
+
+        // Auto-run test on load
+        testBackend();
+    </script>
+</body>
+</html>
